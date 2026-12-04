@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,4 +17,14 @@ const outPath = join(outDir, "entry.txt");
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(outPath, RECIPE, "utf8");
-console.log(`Wrote ${RECIPE.length} characters to ${outPath}`);
+
+// Read-back validation: the written file must equal the recipe exactly
+// and stay inside the 1-1000 character gate.
+const written = readFileSync(outPath, "utf8");
+if (written !== RECIPE) {
+  throw new Error("Read-back mismatch: entry.txt does not equal the recipe");
+}
+if (written.length < 1 || written.length > 1000) {
+  throw new Error(`Read-back length out of gate: ${written.length} characters`);
+}
+console.log(`Validated ${written.length} characters in ${outPath}`);
